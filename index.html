@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen Autoevaluativo - Neuroeducación</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --gray: #64748b;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
+            color: #e2e8f0;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #1e2937;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #4f46e5, #6366f1);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: #334155;
+            position: relative;
+        }
+        
+        .progress {
+            height: 100%;
+            background: #6366f1;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        
+        .exam-container {
+            padding: 40px;
+        }
+        
+        .question {
+            margin-bottom: 40px;
+            background: #334155;
+            padding: 28px;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .question:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3);
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: #475569;
+            color: #e0e7ff;
+            font-weight: 700;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+        }
+        
+        .question-text {
+            font-size: 1.15rem;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            background: #475569;
+            padding: 16px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        
+        .option:hover {
+            background: #334155;
+            border-color: #64748b;
+        }
+        
+        .option input {
+            margin-right: 16px;
+            transform: scale(1.2);
+            accent-color: #6366f1;
+        }
+        
+        .option-label {
+            font-size: 1.05rem;
+            flex: 1;
+        }
+        
+        .footer {
+            padding: 30px 40px;
+            background: #1e2937;
+            border-top: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        button {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background: #4f46e5;
+            transform: translateY(-3px);
+        }
+        
+        .results {
+            display: none;
+            padding: 40px;
+            text-align: center;
+            background: #1e2937;
+        }
+        
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            font-weight: 700;
+            position: relative;
+        }
+        
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 18px solid #334155;
+            border-top-color: #22c55e;
+            animation: spin 2s linear;
+        }
+        
+        .result-text {
+            font-size: 1.6rem;
+            margin: 20px 0;
+            font-weight: 600;
+        }
+        
+        .feedback {
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .question-result {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .correct {
+            background: rgba(34, 197, 94, 0.15);
+            border-left: 5px solid #22c55e;
+        }
+        
+        .incorrect {
+            background: rgba(239, 68, 68, 0.15);
+            border-left: 5px solid #ef4444;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            background: #334155;
+            color: #cbd5e1;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            font-size: 0.95rem;
+            min-width: 42px;
+            text-align: center;
+            cursor: pointer;
+        }
+        
+        .nav-btn.active {
+            background: #6366f1;
+            color: white;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .exam-container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🧠 Examen Autoevaluativo</h1>
+            <p class="subtitle">Neuroeducación y Aprendizaje Significativo</p>
+            <p style="margin-top: 12px; opacity: 0.85;">Preguntas 51 al 70</p>
+        </header>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <!-- Exam Content -->
+        <div class="exam-container" id="exam-content">
+            <!-- Questions will be injected by JS -->
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <div class="nav" id="question-nav">
+                <!-- Navigation buttons added by JS -->
+            </div>
+            <button onclick="submitExam()">Finalizar Examen</button>
+        </div>
+        
+        <!-- Results -->
+        <div class="results" id="results-screen">
+            <h2>¡Examen Finalizado!</h2>
+            
+            <div class="score-circle" id="score-circle">
+                <div>
+                    <span id="score-text">0/20</span><br>
+                    <span id="percentage-text" style="font-size: 1.1rem; opacity: 0.9;">0%</span>
+                </div>
+            </div>
+            
+            <div class="result-text" id="result-message"></div>
+            
+            <button onclick="restartExam()" style="margin-top: 20px;">Volver a Intentar</button>
+            
+            <div class="feedback" id="feedback-list">
+                <!-- Detailed feedback populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Correct answers
+        const correctAnswers = {
+            51: "C",
+            52: "B",
+            53: "B",
+            54: "B",
+            55: "C",
+            56: "C",
+            57: "B",
+            58: "C",
+            59: "C",
+            60: "B",
+            61: "C",
+            62: "C",
+            63: "B",
+            64: "C",
+            65: "D",
+            66: "C",
+            67: "C",
+            68: "C",
+            69: "B",
+            70: "C"
+        };
+        
+        // Questions data
+        const questions = [
+            {
+                num: 51,
+                text: "Según el documento, una clase excesivamente estresante provoca que:",
+                options: {
+                    A: "Mejore la consolidación de la memoria.",
+                    B: "Se fortalezca la atención sostenida.",
+                    C: "Predomine el modo de supervivencia, disminuyendo el aprendizaje.",
+                    D: "Aumente automáticamente la motivación."
+                }
+            },
+            {
+                num: 52,
+                text: "El SARA (Sistema Activador Reticular Ascendente) tiene como función principal:",
+                options: {
+                    A: "Producir emociones.",
+                    B: "Determinar qué información continuará hacia el sistema límbico y el cerebro superior.",
+                    C: "Almacenar recuerdos permanentes.",
+                    D: "Regular la memoria procedimental."
+                }
+            },
+            {
+                num: 53,
+                text: "Según el documento, una enseñanza exitosa consiste en:",
+                options: {
+                    A: "Incrementar la cantidad de información presentada.",
+                    B: "Controlar el flujo de información que atraviesa el SARA.",
+                    C: "Reducir el tiempo destinado a la reflexión.",
+                    D: "Evitar cualquier emoción durante la clase."
+                }
+            },
+            {
+                num: 54,
+                text: "El estado denominado UPTIME corresponde a:",
+                options: {
+                    A: "Un momento de reflexión profunda.",
+                    B: "Un estado ideal de atención con todos los sentidos alerta.",
+                    C: "Una etapa exclusiva del sueño.",
+                    D: "Una disminución de la actividad cognitiva."
+                }
+            },
+            {
+                num: 55,
+                text: "El estado denominado DOWNTIME favorece principalmente:",
+                options: {
+                    A: "La reacción automática.",
+                    B: "La percepción inmediata.",
+                    C: "La reflexión y el procesamiento interno de la información.",
+                    D: "La memoria sensorial."
+                }
+            },
+            {
+                num: 56,
+                text: "Según el documento, el tiempo promedio de UPTIME en estudiantes de nivel secundario es de:",
+                options: {
+                    A: "5 a 8 minutos.",
+                    B: "8 a 12 minutos.",
+                    C: "12 a 15 minutos.",
+                    D: "18 a 25 minutos."
+                }
+            },
+            {
+                num: 57,
+                text: "El aprendizaje superficial, según Noel Entwistle, se caracteriza porque el estudiante:",
+                options: {
+                    A: "Construye nuevos conocimientos mediante análisis.",
+                    B: "Reproduce contenidos aceptando pasivamente la información.",
+                    C: "Resuelve problemas complejos mediante metacognición.",
+                    D: "Integra experiencias previas con nuevos conocimientos."
+                }
+            },
+            {
+                num: 58,
+                text: "El aprendizaje profundo ocurre cuando el estudiante:",
+                options: {
+                    A: "Memoriza sin comprender.",
+                    B: "Repite conceptos textualmente.",
+                    C: "Relaciona conocimientos previos con nuevas ideas y construye significados.",
+                    D: "Responde únicamente preguntas objetivas."
+                }
+            },
+            {
+                num: 59,
+                text: "Para evaluar aprendizajes profundos, el documento recomienda principalmente:",
+                options: {
+                    A: "Preguntas verdadero/falso.",
+                    B: "Ítems de memoria literal.",
+                    C: "Preguntas de desarrollo, informes e investigaciones.",
+                    D: "Dictados diarios."
+                }
+            },
+            {
+                num: 60,
+                text: "Para evaluar aprendizajes estratégicos, el docente debería privilegiar:",
+                options: {
+                    A: "Ejercicios exclusivamente memorísticos.",
+                    B: "Resolución de desafíos y preguntas metacognitivas.",
+                    C: "Copia repetitiva de conceptos.",
+                    D: "Evaluaciones centradas únicamente en fechas y definiciones."
+                }
+            },
+            {
+                num: 61,
+                text: "Según Daniel Goleman, la inteligencia emocional puede definirse como la capacidad de:",
+                options: {
+                    A: "Memorizar gran cantidad de información.",
+                    B: "Resolver únicamente problemas lógicos.",
+                    C: "Reconocer los sentimientos propios y ajenos, motivarse y manejar las emociones.",
+                    D: "Desarrollar exclusivamente habilidades sociales."
+                }
+            },
+            {
+                num: 62,
+                text: "¿Cuál de las siguientes opciones NO corresponde a una de las cinco capacidades de la inteligencia emocional mencionadas en el documento?",
+                options: {
+                    A: "Autoconciencia.",
+                    B: "Autorregulación.",
+                    C: "Memoria procedimental.",
+                    D: "Empatía."
+                }
+            },
+            {
+                num: 63,
+                text: "Según el documento, las emociones se definen como:",
+                options: {
+                    A: "Procesos cognitivos permanentes.",
+                    B: "Fenómenos psicofisiológicos de adaptación a estímulos ambientales o internos.",
+                    C: "Reacciones exclusivas del pensamiento racional.",
+                    D: "Procesos que solo aparecen durante la infancia."
+                }
+            },
+            {
+                num: 64,
+                text: "¿Dónde se localizan principalmente las emociones según el texto?",
+                options: {
+                    A: "Hipocampo.",
+                    B: "Corteza prefrontal.",
+                    C: "Amígdala cerebral.",
+                    D: "Cerebelo."
+                }
+            },
+            {
+                num: 65,
+                text: "¿Cuál de las siguientes corresponde a una emoción secundaria, según el documento?",
+                options: {
+                    A: "Alegría.",
+                    B: "Ira.",
+                    C: "Miedo.",
+                    D: "Inseguridad."
+                }
+            },
+            {
+                num: 66,
+                text: "De acuerdo con el texto, una persona emocionalmente inteligente se caracteriza principalmente por:",
+                options: {
+                    A: "Poseer el coeficiente intelectual más elevado.",
+                    B: "Memorizar grandes cantidades de información.",
+                    C: "Controlar sus impulsos, mostrar empatía y perseverancia.",
+                    D: "Evitar cualquier manifestación emocional."
+                }
+            },
+            {
+                num: 67,
+                text: "Una de las principales recomendaciones del documento para desarrollar la inteligencia emocional en la escuela es:",
+                options: {
+                    A: "Incrementar únicamente las evaluaciones escritas.",
+                    B: "Evitar trabajar aspectos socioemocionales.",
+                    C: "Enseñar considerando tanto lo académico como lo socioafectivo.",
+                    D: "Reducir el trabajo colaborativo."
+                }
+            },
+            {
+                num: 68,
+                text: "El Panel de la Emoción tiene como propósito principal:",
+                options: {
+                    A: "Clasificar a los estudiantes según su rendimiento.",
+                    B: "Identificar únicamente emociones negativas.",
+                    C: "Favorecer que los estudiantes expresen y gestionen verbalmente sus emociones.",
+                    D: "Sustituir las evaluaciones tradicionales."
+                }
+            },
+            {
+                num: 69,
+                text: "Los Recreos Cerebrales o Neuroacción buscan principalmente:",
+                options: {
+                    A: "Disminuir el tiempo efectivo de enseñanza.",
+                    B: "Mantener la atención mediante pausas breves que favorezcan la oxigenación cerebral y la liberación de dopamina.",
+                    C: "Reemplazar completamente las clases expositivas.",
+                    D: "Incrementar la carga académica del estudiante."
+                }
+            },
+            {
+                num: 70,
+                text: "De acuerdo con el mensaje central del documento, un docente que desee favorecer aprendizajes duraderos debe comprender que:",
+                options: {
+                    A: "La memoria depende exclusivamente de la repetición.",
+                    B: "El aprendizaje ocurre únicamente en la neocorteza.",
+                    C: "La emoción, la motivación, la atención y el funcionamiento integrado del cerebro constituyen la base del aprendizaje significativo.",
+                    D: "El éxito escolar depende únicamente del nivel intelectual del estudiante."
+                }
+            }
+        ];
+        
+        let userAnswers = {};
+        let examSubmitted = false;
+        
+        // Render all questions
+        function renderQuestions() {
+            const container = document.getElementById('exam-content');
+            let html = '';
+            
+            questions.forEach((q) => {
+                html += `
+                    <div class="question" id="q-${q.num}">
+                        <div class="question-number">${q.num}</div>
+                        <div class="question-text">${q.text}</div>
+                        <div class="options" id="options-${q.num}">
+                `;
+                
+                Object.keys(q.options).forEach(key => {
+                    html += `
+                        <label class="option">
+                            <input type="radio" name="q${q.num}" value="${key}" 
+                                   onchange="saveAnswer(${q.num}, '${key}')">
+                            <span class="option-label"><strong>${key}.</strong> ${q.options[key]}</span>
+                        </label>
+                    `;
+                });
+                
+                html += `</div></div>`;
+            });
+            
+            container.innerHTML = html;
+            
+            // Render navigation
+            renderNavigation();
+        }
+        
+        function renderNavigation() {
+            const navContainer = document.getElementById('question-nav');
+            let html = '';
+            
+            questions.forEach(q => {
+                html += `
+                    <div class="nav-btn" id="nav-${q.num}" onclick="scrollToQuestion(${q.num})">
+                        ${q.num}
+                    </div>
+                `;
+            });
+            
+            navContainer.innerHTML = html;
+        }
+        
+        function saveAnswer(num, answer) {
+            userAnswers[num] = answer;
+            updateProgress();
+            
+            // Highlight selected nav button
+            const navBtn = document.getElementById(`nav-${num}`);
+            if (navBtn) navBtn.style.background = '#6366f1';
+        }
+        
+        function updateProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const total = questions.length;
+            const percentage = Math.round((answeredCount / total) * 100);
+            document.getElementById('progress').style.width = `${percentage}%`;
+        }
+        
+        function scrollToQuestion(num) {
+            const element = document.getElementById(`q-${num}`);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        function calculateScore() {
+            let correctCount = 0;
+            let feedbackHTML = '';
+            
+            questions.forEach(q => {
+                const userAnswer = userAnswers[q.num];
+                const correctAnswer = correctAnswers[q.num];
+                const isCorrect = userAnswer === correctAnswer;
+                
+                if (isCorrect) correctCount++;
+                
+                // Feedback item
+                feedbackHTML += `
+                    <div class="question-result ${isCorrect ? 'correct' : 'incorrect'}">
+                        <strong>${q.num}.</strong> 
+                        <span style="margin-left: auto; font-weight: 600;">
+                            ${isCorrect ? '✅ Correcto' : `❌ Incorrecto (Respuesta: ${correctAnswer})`}
+                        </span>
+                    </div>
+                `;
+            });
+            
+            return { correctCount, feedbackHTML };
+        }
+        
+        function submitExam() {
+            if (examSubmitted) return;
+            
+            const unanswered = questions.length - Object.keys(userAnswers).length;
+            
+            if (unanswered > 5) {
+                if (!confirm(`Aún tienes ${unanswered} preguntas sin responder. ¿Deseas finalizar igualmente?`)) {
+                    return;
+                }
+            }
+            
+            examSubmitted = true;
+            
+            const { correctCount, feedbackHTML } = calculateScore();
+            const total = questions.length;
+            const percentage = Math.round((correctCount / total) * 100);
+            
+            // Hide exam
+            document.getElementById('exam-content').style.display = 'none';
+            document.querySelector('.footer').style.display = 'none';
+            
+            // Show results
+            const resultsScreen = document.getElementById('results-screen');
+            resultsScreen.style.display = 'block';
+            
+            // Fill results
+            document.getElementById('score-text').textContent = `${correctCount}/${total}`;
+            document.getElementById('percentage-text').textContent = `${percentage}%`;
+            
+            // Result message
+            let message = '';
+            if (percentage >= 90) message = '¡Excelente! Dominas el contenido perfectamente.';
+            else if (percentage >= 75) message = '¡Muy bien! Buen dominio del tema.';
+            else if (percentage >= 60) message = 'Aprobado. Puedes mejorar con más estudio.';
+            else message = 'Necesitas reforzar los conceptos. ¡Sigue intentándolo!';
+            
+            document.getElementById('result-message').innerHTML = `
+                <span style="color: ${percentage >= 60 ? '#22c55e' : '#ef4444'}">${message}</span>
+            `;
+            
+            // Feedback
+            document.getElementById('feedback-list').innerHTML = `
+                <h3 style="margin-bottom: 20px; color: #e2e8f0;">Retroalimentación detallada</h3>
+                ${feedbackHTML}
+            `;
+            
+            // Highlight correct/incorrect in the original questions (for visual feedback)
+            highlightQuestions();
+        }
+        
+        function highlightQuestions() {
+            questions.forEach(q => {
+                const questionEl = document.getElementById(`q-${q.num}`);
+                if (!questionEl) return;
+                
+                const userAnswer = userAnswers[q.num];
+                const correctAnswer = correctAnswers[q.num];
+                
+                const options = questionEl.querySelectorAll('.option');
+                
+                options.forEach(option => {
+                    const input = option.querySelector('input');
+                    if (!input) return;
+                    
+                    const value = input.value;
+                    
+                    if (value === correctAnswer) {
+                        option.style.borderColor = '#22c55e';
+                        option.style.background = 'rgba(34, 197, 94, 0.2)';
+                    }
+                    
+                    if (userAnswer && value === userAnswer && value !== correctAnswer) {
+                        option.style.borderColor = '#ef4444';
+                        option.style.background = 'rgba(239, 68, 68, 0.2)';
+                    }
+                    
+                    input.disabled = true;
+                });
+            });
+        }
+        
+        function restartExam() {
+            // Reset everything
+            userAnswers = {};
+            examSubmitted = false;
+            
+            document.getElementById('exam-content').style.display = 'block';
+            document.querySelector('.footer').style.display = 'flex';
+            document.getElementById('results-screen').style.display = 'none';
+            
+            // Re-render questions to reset radio buttons
+            renderQuestions();
+            updateProgress();
+        }
+        
+        // Initialize the exam
+        window.onload = function() {
+            renderQuestions();
+            updateProgress();
+        };
+    </script>
+</body>
+</html>
